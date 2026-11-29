@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22d3ee">
+<meta name="robots" content="noindex">
+<title>YOU FEST · Entradas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* VOICE: party crew at the door: fast, loud, zero doubt.
+   IDEA: a festival wristband / ticket stub with a perforated edge.
+   PICTURE: the live ticket (QR stub) and full-screen door verdicts.
+   COLOUR and TYPE: deep ocean blue night, cyan lead, soft blue accent; Anton + DM Sans.
+   LAYOUT: one phone column, sticky tabs, stats in the header band. */
+:root{color-scheme:dark;--bg:#061a33;--panel:#0c2a4d;--line:#1c4570;--ink:#eaf8ff;--mute:#9fc3dd;--main:#22d3ee;--sky:#7fb2ff;--ok:#19c26b;--bad:#ff3b3b;--warn:#ffb020}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 48px}
+header{background:var(--main);color:#061a33;padding:22px max(5vw,16px) 18px}
+header .in{max-width:620px;margin:0 auto}
+h1{font:400 clamp(40px,11vw,60px)/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.5px}
+h1 small{font:700 16px/1 "DM Sans",sans-serif;display:block;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:#061a33;color:var(--ink);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:400 clamp(24px,7vw,32px)/1.1 Anton,sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:12px 0;border-bottom:1px dashed var(--line)}
+nav .tab{flex:1;text-align:center;padding:11px 6px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line);min-height:44px;background:transparent;font:700 16px "DM Sans",sans-serif;cursor:pointer}
+nav .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section{display:none;padding-top:18px}section.on{display:block}
+h2{font:400 26px/1.1 Anton,sans-serif;margin:8px 0 12px;letter-spacing:.3px}
+p.note{color:var(--mute);font-size:14px;margin:6px 0 14px}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;font:16px "DM Sans",sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:46px}
+input:focus,select:focus,button:focus-visible,a:focus-visible,label.btn:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:15px}.chk input{width:22px;min-height:22px;height:22px;flex:none;margin-top:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:12px;font:700 17px "DM Sans",sans-serif;cursor:pointer;background:var(--main);color:#061a33;text-decoration:none;padding:12px;text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sky{background:var(--sky)}
+.btn.huge{min-height:120px;font:400 34px/1 Anton,sans-serif;letter-spacing:.5px;border-radius:18px}
+.btn:disabled{opacity:.5}
+.btns{display:grid;gap:10px;margin-top:14px}
+.stub{background:var(--panel);border-radius:18px;padding:16px;margin-top:18px;position:relative}
+.stub canvas{width:100%;height:auto;display:block;border-radius:12px}
+.stub h3{margin:0 0 10px;font:400 22px Anton,sans-serif}
+.msg{padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;margin:10px 0}
+.msg.err{border-color:var(--bad)}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.list li button.lnk{all:unset;cursor:pointer;display:block}
+.list .nm{font-weight:700;overflow-wrap:anywhere}.list .sub{font-size:13px;color:var(--mute)}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.tag.in{background:var(--ok);color:#06210f}.tag.out{border:1px solid var(--line);color:var(--mute)}.tag.x{background:var(--warn);color:#2a1a00}
+.mini{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px "DM Sans",sans-serif;cursor:pointer}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tools input{flex:1 1 200px}
+#verdict{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;justify-content:center;padding:28px max(6vw,20px);text-align:center;color:#fff}
+#verdict.on{display:flex}
+#verdict.ok{background:var(--ok);color:#04230f}#verdict.bad{background:var(--bad)}#verdict.warn{background:var(--warn);color:#2a1a00}#verdict.wait{background:var(--panel)}
+#vWord{font:400 clamp(56px,18vw,120px)/1 Anton,sans-serif;margin:0}
+#vName{font:700 clamp(22px,6vw,32px)/1.2 "DM Sans",sans-serif;margin:14px 0 4px;overflow-wrap:anywhere}
+#vSub{font-size:18px;margin:0 0 26px}
+#verdict .btn{background:#061a33;color:#fff;max-width:420px;margin:0 auto 10px}
+#verdict .btn.alt{background:transparent;border-color:currentColor;color:inherit}
+@media(prefers-reduced-motion:no-preference){#verdict.on{animation:pop .18s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.6}}}
+#scanner{position:fixed;inset:0;z-index:15;background:#000;display:none;flex-direction:column}
+#scanner.on{display:flex}
+#scanner video{flex:1;width:100%;height:100%;object-fit:cover;min-height:0}
+#scanner .frame{position:absolute;left:50%;top:45%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid var(--main);border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none}
+#scanner .bar{position:absolute;left:0;right:0;bottom:0;padding:16px max(5vw,16px) calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+#scanner .hint{color:#fff;text-align:center;font-weight:700;margin:0}
+.gate{background:var(--panel);border-radius:18px;padding:18px;margin-top:18px}
+.gate code{display:block;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 12px;font-size:14px;overflow-wrap:anywhere}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px}
+</style>
+
+</head>
+<body>
+<header><div class="in">
+  <h1>YOU FEST<small>Entradas con QR · un ingreso por código</small></h1>
+  <div class="stats" id="stats" hidden>
+    <div class="stat"><b id="sSold">–</b><span id="sSoldL">vendidas</span></div>
+    <div class="stat"><b id="sIn">–</b><span>adentro</span></div>
+    <div class="stat" id="moneyStat" hidden><b id="sMoney">–</b><span>recaudado</span></div>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <nav id="nav" hidden>
+    <button class="tab" data-tab="puerta">Puerta</button>
+    <button class="tab" data-tab="vender">Vender</button>
+    <button class="tab" data-tab="lista">Lista</button>
+  </nav>
+  <div id="status" class="msg">Cargando…</div>
+
+  <div id="gate" hidden>
+    <div class="gate">
+      <h2 id="gateTitle">Este celular no está habilitado</h2>
+      <p id="gateText">Abrí el link que te pasaron los organizadores (el de organizador o el de puerta). Se abre una sola vez y el celular queda habilitado.</p>
+    </div>
+    <details class="gate" id="setup">
+      <summary>Configuración inicial (solo organizadores)</summary>
+      <p class="note">Estas claves se generan en este celular y no se guardan en ningún lado. Copialas, crealas en Firebase como explica el README y guardá los links.</p>
+      <b>Clave de organizadores</b><code id="kAdmin"></code>
+      <b>Link de organizadores (no lo compartas)</b><code id="lAdmin"></code>
+      <b>Clave de puerta</b><code id="kDoor"></code>
+      <b>Link para porteros</b><code id="lDoor"></code>
+      <button class="mini" id="regen">Generar otras claves</button>
+    </details>
+  </div>
+
+  <section id="puerta">
+    <button class="btn huge" id="scanBtn">Escanear QR</button>
+    <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+    <p class="note">Apuntá la cámara al QR y listo: el resultado aparece en pantalla completa. Sin QR válido, no pasa. Si hay un problema, llamá a un organizador.</p>
+    <div class="msg" id="offInfo">Esperando la lista de entradas…</div>
+    <div id="orgDoor" hidden>
+      <h2>Sin QR a mano (solo organizadores)</h2>
+      <div class="tools">
+        <input id="manual" placeholder="Código (ej. K7Q2M-9XP4T)" autocomplete="off" autocapitalize="characters">
+        <button class="mini" id="manualGo">Validar</button>
+      </div>
+      <div class="tools"><input id="doorSearch" placeholder="Buscar por nombre, usuario o DNI" autocomplete="off"></div>
+      <ul class="list" id="doorList"></ul>
+    </div>
+  </section>
+
+  <section id="vender">
+    <h2>Nueva entrada</h2>
+    <p class="note">Cargá la venta y se genera un QR único. Mandáselo por WhatsApp.</p>
+    <div class="msg" id="capNote">Quedan – entradas.</div>
+    <form id="sell" novalidate>
+      <label class="f" for="fName">Nombre y apellido</label>
+      <input id="fName" required autocomplete="off">
+      <label class="f" for="fUser">Usuario en la web de YOU FEST (opcional)</label>
+      <input id="fUser" placeholder="ej. lucas_rock" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <div class="row2">
+        <div><label class="f" for="fDni">DNI</label><input id="fDni" inputmode="numeric" autocomplete="off"></div>
+        <div><label class="f" for="fTel">WhatsApp (opcional)</label><input id="fTel" inputmode="tel" placeholder="11 2345 6789" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div><label class="f" for="fCanal">Cómo pagó</label>
+          <select id="fCanal"><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo</option><option value="cortesia">Cortesía</option></select></div>
+        <div><label class="f" for="fMonto">Monto ($)</label><input id="fMonto" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <label class="chk" id="paidWrap"><input type="checkbox" id="fPaid"><span>Ya vi la plata acreditada en la cuenta (no alcanza con una captura del comprobante).</span></label>
+      <div id="sellErr" class="msg err" hidden></div>
+      <button class="btn" id="sellBtn" type="submit">Generar entrada</button>
+    </form>
+    <div id="ticketBox"></div>
+  </section>
+
+  <section id="lista">
+    <h2>Todas las entradas</h2>
+    <div class="tools">
+      <input id="listSearch" placeholder="Buscar nombre, usuario, DNI o código" autocomplete="off">
+      <button class="mini" id="csvBtn">Descargar lista (CSV)</button>
+    </div>
+    <p class="note">Bajá la lista antes de la fiesta como respaldo por si falla todo.</p>
+    <ul class="list" id="allList"></ul>
+    <div id="detailBox"></div>
+  </section>
+</div>
+<footer>YOU FEST · sistema de entradas</footer>
+
+<div id="scanner" aria-label="Cámara">
+  <video id="video" playsinline muted autoplay></video>
+  <div class="frame"></div>
+  <div class="bar"><p class="hint" id="scanHint">Apuntá al QR</p><button class="btn alt" id="scanClose" style="color:#fff;border-color:#fff">Cerrar cámara</button></div>
+</div>
+
+<div id="verdict" role="alertdialog" aria-live="assertive">
+  <p id="vWord"></p><p id="vName"></p><p id="vSub"></p>
+  <button class="btn" id="vNext">Escanear siguiente</button>
+  <button class="btn alt" id="vClose">Cerrar</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

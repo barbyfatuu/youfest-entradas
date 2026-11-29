@@ -1,0 +1,10 @@
+{
+  "name": "YOU FEST · Entradas",
+  "short_name": "YOU FEST",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#061a33",
+  "theme_color": "#22d3ee",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

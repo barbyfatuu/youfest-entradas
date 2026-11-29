@@ -1,0 +1,56 @@
+rules_version = '2';
+// Reglas de seguridad de YOU FEST · Entradas.
+// Copiá TODO este archivo en Firebase console → Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function hasSession() {
+      return request.auth != null && exists(/databases/$(database)/documents/sessions/$(request.auth.uid));
+    }
+    function session() { return get(/databases/$(database)/documents/sessions/$(request.auth.uid)).data; }
+    function keyOk(role, key) {
+      return key is string && key.matches('^[A-Za-z0-9]{20,64}$') &&
+        ((role == 'admin' && exists(/databases/$(database)/documents/adminKeys/$(key))) ||
+         (role == 'door'  && exists(/databases/$(database)/documents/doorKeys/$(key))));
+    }
+    // Organizadores: celular habilitado con un link de organizador cuya clave sigue existiendo.
+    function isAdmin() { return hasSession() && session().role == 'admin' && keyOk('admin', session().key); }
+    // Organizadores o porteros (borrar la clave en la consola deshabilita a todos los que la usaron).
+    function isStaff() { return hasSession() && keyOk(session().role, session().key); }
+
+    // Las claves solo se crean/borran desde la consola de Firebase.
+    match /adminKeys/{k} { allow read, write: if false; }
+    match /doorKeys/{k}  { allow read, write: if false; }
+
+    match /sessions/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['role', 'key', 'at'])
+        && keyOk(request.resource.data.role, request.resource.data.key);
+      allow list, delete: if false;
+    }
+
+    match /tickets/{code} {
+      allow read: if isStaff();
+      allow create: if isAdmin() && request.resource.data.anulada == false;
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Un ingreso solo se puede crear una vez: un QR nunca entra dos veces.
+    match /checkins/{code} {
+      allow read: if isStaff();
+      allow create: if isStaff()
+        && request.resource.data.by == request.auth.uid
+        && exists(/databases/$(database)/documents/tickets/$(code))
+        && get(/databases/$(database)/documents/tickets/$(code)).data.anulada == false;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /meta/{d} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+  }
+}
