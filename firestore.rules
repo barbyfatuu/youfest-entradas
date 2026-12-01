@@ -18,9 +18,16 @@ service cloud.firestore {
     // Organizadores o porteros (borrar la clave en la consola deshabilita a todos los que la usaron).
     function isStaff() { return hasSession() && keyOk(session().role, session().key); }
 
-    // Las claves solo se crean/borran desde la consola de Firebase.
+    // La clave de organizadores solo se crea/borra desde la consola de Firebase.
     match /adminKeys/{k} { allow read, write: if false; }
-    match /doorKeys/{k}  { allow read, write: if false; }
+    // Los links de porteros los manejan los organizadores desde la pestaña Accesos.
+    match /doorKeys/{k} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && k.matches('^[A-Za-z0-9]{20,64}$')
+        && request.resource.data.keys().hasOnly(['nombre', 'creada'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40;
+      allow update: if false;
+    }
 
     match /sessions/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;

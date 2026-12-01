@@ -3,7 +3,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, runTransaction
+  doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, runTransaction,
+  terminate, clearIndexedDbPersistence
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
 
@@ -102,4 +103,19 @@ export function voidTicket(code) {
 
 export function undoCheckin(code) {
   return deleteDoc(doc(db, "checkins", code));
+}
+
+// ---- Links de porteros (solo organizadores) ----
+export function createDoorKey(key, nombre) {
+  return setDoc(doc(db, "doorKeys", key), { nombre, creada: Date.now() });
+}
+export function deleteDoorKey(key) {
+  return deleteDoc(doc(db, "doorKeys", key));
+}
+
+// Celular bloqueado: borra la copia local de las entradas y la sesión de este celular.
+export async function wipe() {
+  try { await terminate(db); } catch (e) {}
+  try { await clearIndexedDbPersistence(db); } catch (e) {}
+  try { await auth.signOut(); } catch (e) {}
 }

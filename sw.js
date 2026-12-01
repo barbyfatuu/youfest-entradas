@@ -1,5 +1,5 @@
 // Service worker: guarda la página en el celular para que abra y valide aunque no haya señal.
-const CACHE = "youfest-v1";
+const CACHE = "youfest-v2";
 const SHELL = ["./", "./index.html", "./app.js", "./backend.js", "./config.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = [
   "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js",

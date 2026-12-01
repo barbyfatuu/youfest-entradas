@@ -96,23 +96,15 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px}
     <button class="tab" data-tab="puerta">Puerta</button>
     <button class="tab" data-tab="vender">Vender</button>
     <button class="tab" data-tab="lista">Lista</button>
+    <button class="tab" data-tab="accesos">Accesos</button>
   </nav>
   <div id="status" class="msg">Cargando…</div>
 
   <div id="gate" hidden>
     <div class="gate">
-      <h2 id="gateTitle">Este celular no está habilitado</h2>
-      <p id="gateText">Abrí el link que te pasaron los organizadores (el de organizador o el de puerta). Se abre una sola vez y el celular queda habilitado.</p>
+      <h2 id="gateTitle">Acceso privado</h2>
+      <p id="gateText">Esta página es solo para la organización de YOU FEST.</p>
     </div>
-    <details class="gate" id="setup">
-      <summary>Configuración inicial (solo organizadores)</summary>
-      <p class="note">Estas claves se generan en este celular y no se guardan en ningún lado. Copialas, crealas en Firebase como explica el README y guardá los links.</p>
-      <b>Clave de organizadores</b><code id="kAdmin"></code>
-      <b>Link de organizadores (no lo compartas)</b><code id="lAdmin"></code>
-      <b>Clave de puerta</b><code id="kDoor"></code>
-      <b>Link para porteros</b><code id="lDoor"></code>
-      <button class="mini" id="regen">Generar otras claves</button>
-    </details>
   </div>
 
   <section id="puerta">
@@ -165,6 +157,21 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 16px}
     <p class="note">Bajá la lista antes de la fiesta como respaldo por si falla todo.</p>
     <ul class="list" id="allList"></ul>
     <div id="detailBox"></div>
+  </section>
+
+  <section id="accesos">
+    <h2>Links de porteros</h2>
+    <p class="note">Cada link habilita a los celulares que lo abren. Si desactivás un link, esos celulares dejan de funcionar al instante y, la próxima vez que abran la página con internet, se borra la lista de entradas que tenían guardada.</p>
+    <ul class="list" id="doorKeyList"><li><span class="sub">Cargando…</span></li></ul>
+    <div class="tools">
+      <input id="newDoorName" placeholder="Nombre del link (ej. Puerta principal)" maxlength="40" autocomplete="off">
+      <button class="mini" id="newDoorBtn">Crear link nuevo</button>
+    </div>
+    <div class="msg" id="accMsg" hidden></div>
+    <div class="btns"><button class="btn alt" id="blockAll">Bloquear a todos los porteros</button></div>
+    <p class="note">Usalo cuando termine la fiesta. Para la próxima, creá un link nuevo y mandáselo solo a quienes trabajen ese día.</p>
+    <h2>Link de organizadores</h2>
+    <p class="note">No se muestra en ningún lado por seguridad. Si creés que se filtró, se cambia desde la consola de Firebase (está explicado en el README).</p>
   </section>
 </div>
 <footer>YOU FEST · sistema de entradas</footer>

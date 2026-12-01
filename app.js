@@ -26,20 +26,17 @@ const who = (t) => (t.name || "") + (t.dni ? " · DNI " + t.dni : "");
 function showTab(name) {
   if (!isAdmin) name = "puerta";
   tab = name;
-  for (const k of ["puerta", "vender", "lista"]) $(k).classList.toggle("on", !!role && k === name);
+  for (const k of ["puerta", "vender", "lista", "accesos"]) $(k).classList.toggle("on", !!role && k === name);
   document.querySelectorAll("nav .tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
 }
 document.querySelectorAll("nav .tab").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
 /* ---------- pantalla de acceso ---------- */
-function setupKeys() {
-  const base = location.origin + location.pathname;
-  const a = newKey(), d = newKey();
-  $("kAdmin").textContent = a; $("lAdmin").textContent = base + "#admin-" + a;
-  $("kDoor").textContent = d; $("lDoor").textContent = base + "#puerta-" + d;
+function gate(title, text) {
+  for (const k of ["puerta", "vender", "lista", "accesos"]) $(k).classList.remove("on");
+  $("nav").hidden = true; $("stats").hidden = true;
+  $("gate").hidden = false; $("gateTitle").textContent = title; $("gateText").textContent = text; status("");
 }
-$("regen").addEventListener("click", setupKeys);
-function gate(title, text) { $("gate").hidden = false; $("gateTitle").textContent = title; $("gateText").textContent = text; setupKeys(); status(""); }
 
 /* ---------- listas ---------- */
 function rowHtml(code, t, door) {
@@ -264,6 +261,43 @@ $("cam").addEventListener("change", async (e) => {
 $("manualGo").onclick = () => { if (!isAdmin) return; const c = norm($("manual").value); $("manual").value = ""; validate(c); };
 $("manual").addEventListener("keydown", (e) => { if (e.key === "Enter") $("manualGo").click(); });
 
+/* ---------- accesos (solo organizadores) ---------- */
+let doorKeys = {};
+const doorLink = (k) => location.origin + location.pathname + "#puerta-" + k;
+const fmtDate = (t) => t ? new Date(t).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" }) + " " + hhmm(t) : "";
+function accMsg(s, err) { const m = $("accMsg"); m.hidden = !s; m.textContent = s || ""; m.classList.toggle("err", !!err); }
+function renderDoorKeys() {
+  const rows = Object.entries(doorKeys).sort((a, b) => (b[1].creada || 0) - (a[1].creada || 0));
+  $("doorKeyList").innerHTML = rows.length ? rows.map(([k, d]) =>
+    `<li><div><span class="nm">${esc(d.nombre || "Link de porteros")}</span><br><span class="sub">${d.creada ? "Creado " + esc(fmtDate(d.creada)) + " · " : ""}termina en …${esc(k.slice(-4))}</span></div>
+      <div class="tools" style="margin:0"><button class="mini" data-copy="${esc(k)}">Copiar link</button><button class="mini" data-off="${esc(k)}">Desactivar</button></div></li>`).join("")
+    : '<li><span class="sub">No hay links de porteros activos. Ningún portero puede escanear.</span></li>';
+  $("blockAll").disabled = !rows.length;
+}
+$("doorKeyList").addEventListener("click", async (e) => {
+  const c = e.target.closest("[data-copy]");
+  if (c) { const l = doorLink(c.dataset.copy); try { await navigator.clipboard.writeText(l); accMsg("Link copiado. Mandáselo solo a los porteros."); } catch (x) { accMsg("Copialo a mano: " + l); } return; }
+  const o = e.target.closest("[data-off]");
+  if (o && !o.dataset.armed) { o.dataset.armed = "1"; o.textContent = "¿Seguro? Tocá de nuevo"; setTimeout(() => { if (o.isConnected) { delete o.dataset.armed; o.textContent = "Desactivar"; } }, 3000); return; }
+  if (o) { o.disabled = true; try { await limit(B.deleteDoorKey(o.dataset.off), 10000); accMsg("Link desactivado. Los celulares que lo usaban ya no pueden escanear."); } catch (x) { accMsg("No se pudo desactivar. Revisá la conexión.", true); o.disabled = false; } }
+});
+$("newDoorBtn").onclick = async () => {
+  const nombre = $("newDoorName").value.trim().slice(0, 40) || "Link de porteros";
+  if (!navigator.onLine) return accMsg("Hace falta internet para crear un link.", true);
+  const k = newKey(); $("newDoorBtn").disabled = true;
+  try {
+    await limit(B.createDoorKey(k, nombre), 10000); $("newDoorName").value = "";
+    try { await navigator.clipboard.writeText(doorLink(k)); accMsg("Link nuevo creado y copiado: " + doorLink(k)); } catch (x) { accMsg("Link nuevo creado: " + doorLink(k)); }
+  } catch (x) { accMsg("No se pudo crear el link. Revisá la conexión.", true); }
+  $("newDoorBtn").disabled = false;
+};
+confirmBtn($("blockAll"), async () => {
+  const ks = Object.keys(doorKeys);
+  for (const k of ks) await limit(B.deleteDoorKey(k), 10000);
+  $("blockAll").textContent = "Bloquear a todos los porteros";
+  accMsg(`Listo: ${ks.length} link${ks.length === 1 ? "" : "s"} desactivado${ks.length === 1 ? "" : "s"}. Ningún portero puede escanear.`);
+});
+
 /* ---------- aviso de conexión ---------- */
 function banner() {
   const n = Object.values(tickets).filter((t) => !t.anulada).length;
@@ -304,7 +338,7 @@ async function boot() {
   }
   let s = null;
   try { s = await limit(B.readSession(), 8000); } catch (e) {}
-  if (!s) return gate("Este celular no está habilitado", "Abrí el link que te pasaron los organizadores (el de organizador o el de puerta). Se abre una sola vez y el celular queda habilitado.");
+  if (!s) return gate("Acceso privado", "Esta página es solo para la organización de YOU FEST. Si trabajás en la fiesta, abrí el link que te pasaron.");
 
   role = s.role; isAdmin = role === "admin";
   $("gate").hidden = true; $("stats").hidden = false; $("nav").hidden = !isAdmin; $("orgDoor").hidden = !isAdmin; $("moneyStat").hidden = !isAdmin;
@@ -312,8 +346,17 @@ async function boot() {
   showTab(isAdmin ? "vender" : "puerta");
   status("Cargando entradas…");
   const timer = setTimeout(() => { if (!gotT && navigator.onLine) status("No se pudo conectar todavía. Revisá internet; la página sigue intentando.", true); }, 10000);
-  const denied = (e) => { clearTimeout(timer); if (e && e.code === "permission-denied") gate("Link desactivado", "Los organizadores desactivaron el link con el que se habilitó este celular. Pediles el nuevo."); else status("Se cortó la conexión. Recargá la página.", true); };
+  let wiped = false;
+  const denied = async (e) => {
+    clearTimeout(timer);
+    if (!(e && e.code === "permission-denied")) return status("Se cortó la conexión. Recargá la página.", true);
+    if (wiped) return; wiped = true;
+    tickets = {}; checks = {}; try { localStorage.removeItem("yf-lastSync"); } catch (x) {}
+    gate("Acceso desactivado", "Este celular ya no tiene acceso. Si tenés que volver a trabajar, pedile un link nuevo a la organización.");
+    await B.wipe(); // borra la lista guardada en este celular
+  };
   B.watch("tickets", (map, fromCache) => { tickets = map; if (!fromCache) { gotT = true; lastSync = Date.now(); try { localStorage.setItem("yf-lastSync", String(lastSync)); } catch (e) {} clearTimeout(timer); } render(); banner(); if (current && isAdmin && $("detailBox").innerHTML === "") current = null; }, denied);
   B.watch("checkins", (map, fromCache) => { checks = map; if (!fromCache) gotC = true; render(); banner(); }, denied);
+  if (isAdmin) B.watch("doorKeys", (map) => { doorKeys = map; renderDoorKeys(); }, () => { $("doorKeyList").innerHTML = '<li><span class="sub">No se pudieron cargar los links.</span></li>'; });
 }
 boot();

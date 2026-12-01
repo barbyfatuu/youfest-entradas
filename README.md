@@ -77,30 +77,21 @@ git push -u origin main
 
 ---
 
-## Paso 4 · Crear las claves de los links (una sola vez)
+## Paso 4 · Link de organizadores (una sola vez)
 
-1. Abrí la dirección de GitHub Pages. Vas a ver **"Este celular no está habilitado"**: es normal.
-2. Abrí **"Configuración inicial (solo organizadores)"**. Te muestra dos claves nuevas y los dos links ya armados. **Copiá todo en un lugar seguro**, porque no se guarda en ningún lado.
-3. En Firebase → **Firestore Database → Datos** (*Data*) → **Iniciar colección** (*Start collection*):
-   - ID de la colección: **`adminKeys`**
-   - ID del documento: **la clave de organizadores** (pegala exacta)
-   - Agregá un campo cualquiera, por ejemplo `activa` (tipo boolean) = `true` → **Guardar**.
-4. Repetí con otra colección, **`doorKeys`**, y de ID del documento la **clave de puerta**.
+La clave de organizadores se crea a mano en Firebase, y **solo** ahí:
 
-Listo. Ya tienen:
+1. Inventá una clave larga: 28 letras y números al azar, sin símbolos. Por ejemplo, generala con un gestor de contraseñas.
+2. Firebase → **Firestore Database → Datos** → **Iniciar colección** → ID **`adminKeys`** → ID del documento: **la clave** → un campo cualquiera (ej. `activa` = `si`) → **Guardar**.
+3. El link es `https://TU_USUARIO.github.io/youfest-entradas/#admin-LA_CLAVE`. **No lo compartan con nadie más** y no lo suban a GitHub.
 
-- **Link de organizadores:** `https://TU_USUARIO.github.io/youfest-entradas/#admin-CLAVE…`. **No lo compartan con nadie más.**
-- **Link de porteros:** `https://TU_USUARIO.github.io/youfest-entradas/#puerta-CLAVE…`.
-
----
+**Cambiar el link de organizadores** (si creen que se filtró): creen una clave nueva como arriba, abran el link nuevo en cada celular de ustedes y **después** borren el documento de la clave vieja en `adminKeys`. Todos los celulares que usaban la vieja quedan afuera.
 
 ## Paso 5 · Habilitar los celulares
 
 - **Organizadores:** abran el link de organizadores **una vez** en cada celular que vaya a vender. Queda habilitado y la clave desaparece de la barra de direcciones. Después alcanza con entrar a la dirección normal o al ícono.
-- **Porteros:** mándenles el link de porteros y que lo abran **una vez antes de la fiesta, con internet**.
+- **Porteros:** los links se crean en la pestaña **Accesos** (ver abajo). Mándenles el link y que lo abran **una vez antes de la fiesta, con internet**.
 - **Ícono en la pantalla de inicio** (recomendado): en iPhone, Safari → Compartir → *Agregar a inicio*. En Android, Chrome → ⋮ → *Agregar a la pantalla principal*.
-
-**¿Se filtró un link o un portero ya no tiene que tener acceso?** Borren ese documento en `adminKeys` o `doorKeys`. **Todos** los celulares que se habilitaron con ese link quedan afuera al instante. Después generen una clave nueva (paso 4) y repártanla.
 
 ---
 
@@ -127,6 +118,12 @@ Si la cámara en vivo no funciona en algún celular, la página abre la cámara 
 
 **Lista** (organizadores): buscador, anular entradas (libera el cupo), deshacer un ingreso marcado por error y **Descargar lista (CSV)** para abrir en Excel o Google Sheets.
 
+**Accesos** (organizadores):
+
+- **Crear link nuevo:** genera un link de porteros y lo copia. Le pueden poner un nombre, por ejemplo "Puerta principal".
+- **Desactivar:** corta ese link. Los celulares que lo usaban dejan de escanear al instante. La próxima vez que abran la página con internet, se borra la lista de entradas que tenían guardada.
+- **Bloquear a todos los porteros:** desactiva todos los links juntos. **Úsenlo cuando termine la fiesta.** Para la próxima, creen un link nuevo.
+
 ---
 
 ## Antes de la fiesta (checklist)
@@ -137,6 +134,7 @@ Si la cámara en vivo no funciona en algún celular, la página abre la cámara 
 - [ ] El día de la fiesta, cada portero abre la página **con internet antes de que abran las puertas**. Abajo del botón tiene que decir "…sigue validando con las N entradas descargadas a las HH:MM".
 - [ ] Bajen el CSV como último respaldo.
 - [ ] Si hay mala señal, mejor **un solo celular** escaneando. Sin internet, cada celular solo ve sus propios escaneos.
+- [ ] **Después de la fiesta:** Accesos → **Bloquear a todos los porteros**.
 
 ---
 
@@ -150,7 +148,9 @@ Si la cámara en vivo no funciona en algún celular, la página abre la cámara 
 ## Límites y seguridad
 
 - **Gratis:** el plan gratuito de Firebase (Spark) permite 50.000 lecturas y 20.000 escrituras por día. Una fiesta de 250 personas usa una fracción mínima.
-- **Quién puede hacer qué:** lo controlan las reglas de Firestore, no solo la página. Un portero no puede crear, ver en pantalla ni anular entradas, y nadie puede marcar dos veces el mismo QR. Sin una de las claves no se puede leer nada.
+- **Quién puede hacer qué:** lo controlan las reglas de Firestore, no solo la página. Un portero no puede crear, ver en pantalla ni anular entradas, y nadie puede marcar dos veces el mismo QR.
+- **Si alguien encuentra este repositorio o la página:** no puede ver entradas, ingresos ni links. El código es público, pero no contiene claves ni datos de nadie. Sin un link válido, Firebase rechaza cualquier lectura o escritura, y la página solo muestra "Acceso privado".
+- **Un portero bloqueado:** no puede leer ni marcar nada desde el momento en que se desactiva su link. Si en ese momento tiene el celular sin señal, la lista guardada se borra cuando vuelve a abrir la página con internet.
 - **Lo que el sistema no puede impedir:** que un portero deje pasar a alguien sin escanear. Eso depende de la gente que pongan en la puerta.
 - **Sin señal y con varios porteros:** si alguien comparte una captura de su QR y entran por dos puertas distintas mientras no hay internet, pasan los dos. Cuando vuelve la conexión, la página avisa con el nombre de la persona.
 
@@ -160,7 +160,8 @@ Si la cámara en vivo no funciona en algún celular, la página abre la cámara 
 | --- | --- |
 | "Falta configurar Firebase" | `config.js` todavía tiene `PEGAR_ACA`. Pegá los datos (Paso 1.5) y volvé a subirlo. |
 | "No se pudo conectar" | Revisá internet y que el acceso **Anónimo** esté habilitado (Paso 1.2). |
-| "Link inválido o desactivado" | La clave no existe en `adminKeys`/`doorKeys`, o está mal copiada (distingue mayúsculas). |
+| "Link inválido o desactivado" | Ese link fue desactivado o está mal copiado (distingue mayúsculas). Creen uno nuevo en Accesos. |
+| "Acceso desactivado" | Ese celular usaba un link que se desactivó. Para volver a habilitarlo, abrí un link nuevo. |
 | No se dibuja el QR / no lee | La primera vez la página necesita internet para bajar el lector. Abrila con señal. |
 | La cámara no abre | Dale permiso de cámara al navegador. En iPhone, usá Safari. |
 | Cambié algo y no se ve | Cerrá y abrí la página con internet. Si no aparece, en el navegador borrá los datos del sitio y volvé a abrir el link correspondiente. |
